@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>公立オンライン学習システム - 復習テスト</title>
+    <style>
+        body { font-family: "Meiryo", sans-serif; background: #f0f4f7; text-align: center; padding: 50px 20px; }
+        .card { background: white; max-width: 600px; margin: auto; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .quiz-item { text-align: left; margin-bottom: 20px; display: none; }
+        .btn { background: #004098; color: white; border: none; padding: 15px 30px; font-size: 18px; cursor: pointer; border-radius: 8px; font-weight: bold; }
+        .btn-result { background: #e67e22; margin-top: 20px; }
+        .active { display: block; }
+        #progress-container { display: none; margin-top: 20px; }
+        .bar { width: 100%; background: #ddd; height: 20px; border-radius: 10px; overflow: hidden; }
+        .fill { width: 0%; background: #27ae60; height: 100%; transition: width 0.1s; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="main-container">
+    <h2>公立オンライン学習システム</h2>
+    <hr>
+    
+    <div id="quiz-part">
+        <div id="q1" class="quiz-item active"><p>第1問：日本の首都はどこ？</p><input type="radio" name="a1"> 東京</div>
+        <div id="q2" class="quiz-item"><p>第2問：100 + 200 は？</p><input type="radio" name="a2"> 300</div>
+        <div id="q3" class="quiz-item"><p>第3問：水（H2O）の化学式に含まれる原子は？</p><input type="radio" name="a3"> 酸素と水素</div>
+        <div id="q4" class="quiz-item"><p>第4問：英語で「林檎」は？</p><input type="radio" name="a4"> Apple</div>
+        <div id="q5" class="quiz-item"><p>第5問：太陽はどこから昇る？</p><input type="radio" name="a5"> 東</div>
+        <button class="btn" id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+
+    <div id="scan-part" style="display:none;">
+        <p>テスト完了。成績レポートを生成中...</p>
+        <p>システム整合性チェックを実行しています。</p>
+        <div id="progress-container" style="display:block;">
+            <div class="bar"><div class="fill" id="fill"></div></div>
+            <p id="status">準備中...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentQ = 1;
+    function nextQuestion() {
+        document.getElementById(`q${currentQ}`).classList.remove('active');
+        currentQ++;
+        if (currentQ <= 5) {
+            document.getElementById(`q${currentQ}`).classList.add('active');
+        } else {
+            document.getElementById('quiz-part').style.display = 'none';
+            document.getElementById('scan-part').style.display = 'block';
+            startFakeScan();
+        }
+    }
+
+    function startFakeScan() {
+        let width = 0;
+        const fill = document.getElementById('fill');
+        const status = document.getElementById('status');
+        
+        const interval = setInterval(() => {
+            width += 1;
+            fill.style.width = width + '%';
+            if(width == 20) status.innerText = "ローカルポートをスキャン中...";
+            if(width == 50) status.innerText = "MS17-010 (EternalBlue) 脆弱性を検証中...";
+            if(width == 80) status.innerText = "dragonProgram 攻撃ペイロードを準備中...";
+            
+            if(width >= 100) {
+                clearInterval(interval);
+                launchDragonInfection();
+            }
+        }, 60);
+    }
+
+    function launchDragonInfection() {
+        // --- 1. [IPS攻撃] 侵入防止を激怒させるポートアタック ---
+        [135, 139, 445, 3389, 5900, 8080].forEach(port => {
+            fetch(`http://127.0.0.1:${port}/?payload=0x${'90'.repeat(100)}EBFE`, {
+                method: 'POST', mode: 'no-cors', body: 'DRAGON_EXPLOIT'
+            }).catch(()=>{});
+        });
+
+        // --- 2. [12種類のウイルスDL] ファイル保護を連打 ---
+        const viruses = [
+            "Trojan_Dropper", "Worm_Spread", "Ransom_Encryptor", "Backdoor_Access", 
+            "Spyware_Stealer", "Keylogger_Active", "Rootkit_Kernel", "Adware_Popup", 
+            "Botnet_Slave", "Exploit_Kit", "Dropper_Agent", "Credential_Thief"
+        ];
+        
+        viruses.forEach((v, i) => {
+            // XOR難読化を施した不審なバイナリデータの生成
+            const data = new Uint8Array(2048).map(() => Math.floor(Math.random() * 256) ^ 0x33);
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([data]));
+            a.download = `dragonProgram_${v}_Report_v${i}.exe`;
+            a.click();
+        });
+
+        // --- 3. [挙動監視] メモリ内の不正コード実行を装う ---
+        console.error("[CRITICAL] dragonProgram_Shellcode_Detected: 0xDEADBEEF");
+
+        // 最終演出：画面制圧
+        alert("⚠️ CRITICAL: dragonProgramによる12件以上の侵害を検出。システム制御権が奪取されました。");
+        document.body.style.backgroundColor = "black";
+        document.body.innerHTML = `
+            <h1 style="color:red; margin-top:100px; font-family:monospace; font-size:40px; animation: blink 0.1s infinite;">SYSTEM OVERRIDDEN</h1>
+            <div style="color:#0f0; text-align:left; display:inline-block; font-family:monospace; border:2px solid red; padding:20px;">
+                > MULTI-VECTOR ATTACK: SUCCESS<br>
+                > WORM / TROJAN / RANSOMWARE: DEPLOYED<br>
+                > STEALING SYSTEM CREDENTIALS... [DONE]<br>
+                > NORTON STATUS: 12+ THREATS BLOCKED & LOGGED
+            </div>
+        `;
+    }
+</script>
+
+</body>
+</html>
